@@ -491,8 +491,13 @@ val addMissingResourcesPatch = resourcePatch(
         }
 
         if (is_19_16_or_greater) {
+            if ("yt_fill_audio_badge_black_24" !in existingDrawableNames()) {
+                copyResources("youtube/missingresources/music",
+                    ResourceGroup("drawable", "yt_fill_audio_badge_black_24.xml"))
+            }
             val (addedAliases, skippedAliases) = addDrawableAliases(
                 mapOf(
+                    "yt_fill_audio_black_16" to "@drawable/yt_fill_audio_black_24",
                     // Server-side Cairo navigation icons introduced after YouTube 19.16.39.
                     "yt_fill_home_cairo_black_24" to "@drawable/yt_fill_home_black_24",
                     "yt_outline_home_cairo_black_24" to "@drawable/yt_outline_home_black_24",

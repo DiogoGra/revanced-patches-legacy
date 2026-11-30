@@ -118,6 +118,7 @@ public final class MissingResourcesPatch {
             case 1160 -> 60; // SEARCH_CAIRO -> SEARCH
             case 1161 -> 734; // CREATION_TAB_LARGE_CAIRO -> CREATION_TAB_LARGE (add circle)
             case 1185 -> 264; // NOTIFICATIONS_CAIRO -> NOTIFICATIONS
+            case 1239 -> 21; // FILL_AUDIO_16 -> MUSIC (legacy music note)
             case SETTINGS_CAIRO_ICON_TYPE -> SETTINGS_ICON_TYPE;
             default -> iconType;
         };
