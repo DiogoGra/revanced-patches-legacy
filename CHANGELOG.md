@@ -1,3 +1,11 @@
+## [1.3.4](https://github.com/DiogoGra/revanced-patches-legacy/compare/1.3.3...1.3.4) (2026-11-30)
+
+
+### Bug Fixes
+
+* **YouTube - Add missing resources:** Restore music icons and artist badges ([e50d23f](https://github.com/DiogoGra/revanced-patches-legacy/commit/e50d23f080de987b0ef85805716b58e62004a1b1))
+* **YouTube - Navigation bar components:** Restore navigation button visibility settings ([a1f49a8](https://github.com/DiogoGra/revanced-patches-legacy/commit/a1f49a8f65fb6b54e84c0c91225bea40134f3fe3))
+
 ## [1.3.3](https://github.com/DiogoGra/revanced-patches-legacy/compare/1.3.2...1.3.3) (2026-10-29)
 
 

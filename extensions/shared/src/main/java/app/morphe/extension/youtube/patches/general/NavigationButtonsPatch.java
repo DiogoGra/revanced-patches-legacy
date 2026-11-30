@@ -691,9 +691,13 @@ public final class NavigationButtonsPatch {
             return;
         }
 
-        if (BooleanUtils.isTrue(getHideMap().get(button))) {
+        if (shouldHideNavigationButton(button)) {
             tabView.setVisibility(View.GONE);
         }
+    }
+
+    public static boolean shouldHideNavigationButton(NavigationButton button) {
+        return BooleanUtils.isTrue(getHideMap().get(button));
     }
 
     /**

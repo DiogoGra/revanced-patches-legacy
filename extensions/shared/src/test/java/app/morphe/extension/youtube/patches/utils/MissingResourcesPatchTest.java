@@ -6,6 +6,18 @@ import org.junit.Test;
 
 public class MissingResourcesPatchTest {
     @Test
+    public void modernMusicOverlayUsesExistingLegacyNote() {
+        assertEquals(21, MissingResourcesPatch.getLegacyIconType(1239));
+    }
+
+    @Test
+    public void existingMusicAndOfficialArtistIconsKeepTheirIdentity() {
+        for (int type : new int[]{21, 24, 146, 332, 516, 757, 891, 1066, 1085}) {
+            assertEquals(type, MissingResourcesPatch.getLegacyIconType(type));
+        }
+    }
+
+    @Test
     public void cairoToolbarActivityUsesLegacyBell() {
         assertEquals(355, MissingResourcesPatch.getLegacyIconType(1156));
     }
