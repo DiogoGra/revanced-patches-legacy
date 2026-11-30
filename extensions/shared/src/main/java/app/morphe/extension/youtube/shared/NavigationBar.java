@@ -52,6 +52,7 @@ import app.morphe.extension.shared.utils.ResourceType;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.patches.general.NavigationButtonsPatch;
 
 @SuppressWarnings("unused")
 public final class NavigationBar {
@@ -509,40 +510,43 @@ public final class NavigationBar {
             return 0;
         }
 
-        tabGroups.sort((left, right) -> Integer.compare(getViewScreenX(left), getViewScreenX(right)));
-        if (bottomBarContainer.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
-            Collections.reverse(tabGroups);
+        boolean positionsAvailable = true;
+        for (ViewGroup tab : tabGroups) {
+            if (tab.getVisibility() != View.VISIBLE || tab.getWidth() == 0) {
+                positionsAvailable = false;
+                break;
+            }
+        }
+        // GONE or not-yet-laid-out tabs have no meaningful screen position.
+        // In that case retain the container's logical child order.
+        if (positionsAvailable) {
+            tabGroups.sort((left, right) -> Integer.compare(getViewScreenX(left), getViewScreenX(right)));
+            if (bottomBarContainer.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
+                Collections.reverse(tabGroups);
+            }
         }
 
-        NavigationButton[] buttons;
-        if (tabCount == 4) {
-            buttons = new NavigationButton[] {
-                    NavigationButton.HOME,
-                    NavigationButton.SHORTS,
-                    NavigationButton.SUBSCRIPTIONS,
-                    NavigationButton.LIBRARY
-            };
-        } else if (Settings.SWITCH_CREATE_WITH_NOTIFICATIONS_BUTTON.get()) {
-            buttons = new NavigationButton[] {
-                    NavigationButton.HOME,
-                    NavigationButton.SHORTS,
-                    NavigationButton.SUBSCRIPTIONS,
-                    NavigationButton.NOTIFICATIONS,
-                    NavigationButton.LIBRARY
-            };
-        } else {
-            buttons = new NavigationButton[] {
-                    NavigationButton.HOME,
-                    NavigationButton.SHORTS,
-                    NavigationButton.CREATE,
-                    NavigationButton.SUBSCRIPTIONS,
-                    NavigationButton.LIBRARY
-            };
+        NavigationButton[] cached = new NavigationButton[tabCount];
+        for (int i = 0; i < tabCount; i++) {
+            cached[i] = viewToButtonMap.get(tabGroups.get(i));
+        }
+        NavigationButton[] buttons = LegacyNavigationOrder.resolve(tabCount,
+                Settings.SWITCH_CREATE_WITH_NOTIFICATIONS_BUTTON.get(), cached);
+        if (buttons == null) {
+            return 0;
         }
 
         int restored = 0;
         for (int i = 0; i < buttons.length; i++) {
             NavigationButton button = buttons[i];
+            ViewGroup tab = tabGroups.get(i);
+            if (viewToButtonMap.put(tab, button) != button) {
+                navigationTabCreatedCallback(button, tab);
+            }
+            if (NavigationButtonsPatch.shouldHideNavigationButton(button)) {
+                tab.setVisibility(View.GONE);
+                continue;
+            }
             if (button == NavigationButton.CREATE || button == NavigationButton.LIBRARY) {
                 continue;
             }
@@ -598,6 +602,9 @@ public final class NavigationBar {
     }
 
     private static int restoreServerSideNavigationIcon(ViewGroup group, NavigationButton button) {
+        if (NavigationButtonsPatch.shouldHideNavigationButton(button)) {
+            return 0;
+        }
         ImageView imageView = findNavigationIconView(group);
         int drawableId = getLegacyNavigationDrawableId(group, button);
         if (imageView == null || drawableId == 0) {
@@ -754,6 +761,9 @@ public final class NavigationBar {
 
     private static void restoreLegacyNavigationIcon(NavigationButton button, View tabView) {
         try {
+            if (NavigationButtonsPatch.shouldHideNavigationButton(button)) {
+                return;
+            }
             ImageView imageView = findNavigationIconView(tabView);
             if (imageView == null) {
                 return;
